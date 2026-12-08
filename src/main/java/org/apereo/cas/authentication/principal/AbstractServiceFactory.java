@@ -17,6 +17,7 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.text.StringEscapeUtils;
@@ -145,10 +146,13 @@ public abstract class AbstractServiceFactory<T extends Service> implements Servi
                 // because of error unauthorized service when using CAS as an SAML2 IDP
                 if (StringUtils.isNotBlank(originalUrl) && originalUrl.startsWith("http") && originalUrl.contains("?")) {
                     val queryParams = FunctionUtils.doUnchecked(() -> new URIBuilder(originalUrl).getQueryParams());
-                    queryParams.forEach(pair -> {
-                        val values = CollectionUtils.wrapArrayList(StringEscapeUtils.escapeHtml4(pair.getValue()));
-                        attributes.put(pair.getName(), values);
-                    });
+                    queryParams
+                        .stream()
+                        .filter(pair -> !isInternalAttributeName(pair.getName()))
+                        .forEach(pair -> {
+                            val values = CollectionUtils.wrapArrayList(StringEscapeUtils.escapeHtml4(pair.getValue()));
+                            attributes.put(pair.getName(), values);
+                        });
                 }
             } catch (final Exception e) {
                 LOGGER.error("Unable to extract query parameters from [{}]: [{}]", originalUrl, e.getMessage());
