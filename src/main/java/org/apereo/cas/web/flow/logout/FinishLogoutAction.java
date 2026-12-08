@@ -43,27 +43,32 @@ public class FinishLogoutAction extends AbstractLogoutAction {
                 return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_REDIRECT);
             }
         } else {
+            // Case A - Redirection after logout
             if (StringUtils.isNotBlank(logoutRedirect)) {
+                // Case A.1 - POST logout
+                val logoutPostUrl = WebUtils.getLogoutPostUrl(context);
+                val logoutPostData = WebUtils.getLogoutPostData(context);
+                if (StringUtils.isNotBlank(logoutPostUrl) && logoutPostData != null) {
+                    val flowScope = context.getFlowScope();
+                    flowScope.put("originalUrl", logoutPostUrl);
+                    flowScope.put("parameters", logoutPostData);
+                    LOGGER.debug("Submitting POST logout request to [{}] with parameters [{}]", logoutPostUrl, logoutPostData);
+                    return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_POST);
+                }
+                // Case A.2 - Link logout
                 // Customization : for delegated authn, let the user do the redirect with a button on the html
-                if(!context.getFlowScope().contains("delegatedAuthenticationClientName")){
-                    LOGGER.debug("Redirecting to [{}] with redirectView", logoutRedirect);
-                    return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_REDIRECT);
-                } else {
+                if(context.getFlashScope().contains("logoutLink")){
                     LOGGER.debug("Redirecting to [{}] with logoutView", logoutRedirect);
                     context.getFlashScope().put("logoutRedirect", logoutRedirect);
                     return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_FINISH);
+                // Case A.3 - No logout    
+                } else {
+                    LOGGER.debug("Redirecting to [{}] with redirectView", logoutRedirect);
+                    return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_REDIRECT);
                 }
             }
-            val logoutPostUrl = WebUtils.getLogoutPostUrl(context);
-            val logoutPostData = WebUtils.getLogoutPostData(context);
-            if (StringUtils.isNotBlank(logoutPostUrl) && logoutPostData != null) {
-                val flowScope = context.getFlowScope();
-                flowScope.put("originalUrl", logoutPostUrl);
-                flowScope.put("parameters", logoutPostData);
-                LOGGER.debug("Submitting POST logout request to [{}] with parameters [{}]", logoutPostUrl, logoutPostData);
-                return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_POST);
-            }
         }
+        // Case B - No redirection after logout
         return eventFactory.event(this, CasWebflowConstants.TRANSITION_ID_FINISH);
     }
 }
