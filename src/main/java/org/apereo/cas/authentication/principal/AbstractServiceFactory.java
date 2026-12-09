@@ -121,7 +121,7 @@ public abstract class AbstractServiceFactory<T extends Service> implements Servi
         val portStart = authority.lastIndexOf(':');
         return portStart < 0 ? authority : authority.substring(0, portStart);
     }
-
+    
     protected static @Nullable String getSourceParameter(@Nullable final HttpServletRequest request, final String... paramNames) {
         if (request != null) {
             val parameterMap = request.getParameterMap();
@@ -194,7 +194,7 @@ public abstract class AbstractServiceFactory<T extends Service> implements Servi
         }
 
         if (service != null) {
-            LOGGER.trace("Extracted attributes [{}] for service [{}]", attributes, service.getId());
+            LOGGER.trace("Extracted attributes named [{}] for service [{}]", attributes.keySet(), service.getId());
             service.setAttributes(attributes);
             tenantExtractor.extract(request)
                 .map(TenantDefinition::getId)
