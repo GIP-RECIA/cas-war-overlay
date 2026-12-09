@@ -40,6 +40,13 @@ import tools.jackson.databind.ObjectMapper;
 @Accessors(chain = true)
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 public class RemoteEndpointServiceAccessStrategy extends BaseRegisteredServiceAccessStrategy {
+    /**
+     * How long an access decision waits for a pooled connection and for the endpoint's response.
+     * The endpoint is called once per decision without retries, so this bounds how long a login
+     * waits on a slow endpoint; when it passes, access is denied.
+     */
+    public static final Duration TIMEOUT = Duration.ofSeconds(5);
+
     private static final ObjectMapper MAPPER = JacksonObjectMapperFactory.builder()
         .defaultTypingEnabled(false).build().toObjectMapper();
 
@@ -87,5 +94,4 @@ public class RemoteEndpointServiceAccessStrategy extends BaseRegisteredServiceAc
         }
         return activationCriteria.isAllowIfInactive();
     }
-
 }

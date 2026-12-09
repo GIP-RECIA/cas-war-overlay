@@ -126,7 +126,6 @@ All the important parts of the project are listed below:
 │       │               ├── logout
 │       │               │   ├── slo
 │       │               │   │   └── DefaultSingleLogoutRequestExecutor.java
-│       │               │   ├── DefaultLogoutRedirectionStrategy.java
 │       │               │   └── DefaultSingleLogoutMessageCreator.java
 │       │               ├── oidc
 │       │               │   └── slo
