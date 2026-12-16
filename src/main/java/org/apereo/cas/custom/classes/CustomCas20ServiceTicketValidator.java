@@ -69,17 +69,43 @@ public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidat
         }
     }
 
-    private void addAttribute(Map<String, Object> attributes, String name, String value) {
+    private void addAttribute(Map<String, Object> attributes, String name, String rawValue) {
+        Object value = normalizeValue(rawValue);
         Object existing = attributes.get(name);
         if (existing == null) {
             attributes.put(name, value);
-        } else if (existing instanceof List<?> list) {
-            List<Object> values = new ArrayList<>(list);
-            values.add(value);
-            attributes.put(name, values);
-        } else {
-            attributes.put(name, new ArrayList<>(List.of(existing, value)));
+            return;
         }
+        List<Object> values = new ArrayList<>();
+        if (existing instanceof List<?> list) {
+            values.addAll(list);
+        } else {
+            values.add(existing);
+        }
+        if (value instanceof List<?> list) {
+            values.addAll(list);
+        } else {
+            values.add(value);
+        }
+        attributes.put(name, values);
+    }
+
+    private Object normalizeValue(String rawValue) {
+        if (rawValue == null) {
+            return null;
+        }
+        String value = rawValue.trim();
+        if (value.startsWith("[") && value.endsWith("]")) {
+            String content = value.substring(1, value.length() - 1).trim();
+            if (content.isEmpty()) {
+                return List.of();
+            }
+            return Arrays.stream(content.split(","))
+                .map(String::trim)
+                .map(item -> item.replaceAll("^\"|\"$", ""))
+                .toList();
+        }
+        return value;
     }
 
     private String getLocalName(Element element) {
