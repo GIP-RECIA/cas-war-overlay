@@ -1,15 +1,26 @@
 package org.apereo.cas.custom.classes;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apereo.cas.client.validation.Cas20ServiceTicketValidator;
-import org.w3c.dom.*;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+@Slf4j
 public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidator {
+
+    private static final Set<String> IGNORED_ELEMENTS = Set.of("user", "proxyGrantingTicket", "proxies");
 
     public CustomCas20ServiceTicketValidator(String casServerUrlPrefix) {
         super(casServerUrlPrefix);
@@ -44,10 +55,10 @@ public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidat
                     continue;
                 }
                 Element element = (Element) node;
-                String name = getLocalName(element);
+                String name = element.getLocalName();
                 if ("attributes".equals(name)) {
                     extractChildren(element, result);
-                } else if (!Set.of("user","proxyGrantingTicket","proxies").contains(name)) {
+                } else if (!IGNORED_ELEMENTS.contains(name)) {
                     addAttribute(result, name, element.getTextContent());
                 }
             }
@@ -55,6 +66,8 @@ public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidat
         } catch (Exception e) {
             throw new IllegalStateException("Unable to extract CAS attributes from validation response", e);
         }
+
+        LOGGER.debug("Extracted attributes are : [{}]", result);
         return result;
     }
 
@@ -64,14 +77,14 @@ public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidat
             Node node = children.item(i);
             if (node.getNodeType() == Node.ELEMENT_NODE) {
                 Element element = (Element) node;
-                addAttribute(attributes, getLocalName(element), element.getTextContent());
+                addAttribute(attributes, element.getLocalName(), element.getTextContent());
             }
         }
     }
 
     private void addAttribute(Map<String, Object> attributes, String name, String rawValue) {
-        Object value = normalizeValue(rawValue);
-        Object existing = attributes.get(name);
+        final Object value = normalizeValue(rawValue);
+        final Object existing = attributes.get(name);
         if (existing == null) {
             attributes.put(name, value);
             return;
@@ -94,27 +107,18 @@ public class CustomCas20ServiceTicketValidator extends Cas20ServiceTicketValidat
         if (rawValue == null) {
             return null;
         }
-        String value = rawValue.trim();
+        final String value = rawValue.trim();
         if (value.startsWith("[") && value.endsWith("]")) {
-            String content = value.substring(1, value.length() - 1).trim();
+            final String content = value.substring(1, value.length() - 1).trim();
             if (content.isEmpty()) {
                 return List.of();
             }
             return Arrays.stream(content.split(","))
-                .map(String::trim)
-                .map(item -> item.replaceAll("^\"|\"$", ""))
-                .toList();
+                    .map(String::trim)
+                    .map(item -> item.replaceAll("^\"|\"$", ""))
+                    .toList();
         }
         return value;
     }
 
-    private String getLocalName(Element element) {
-        String name = element.getLocalName();
-        if (name != null) {
-            return name;
-        }
-        String nodeName = element.getNodeName();
-        int separator = nodeName.indexOf(':');
-        return separator >= 0 ? nodeName.substring(separator + 1) : nodeName;
-    }
 }
