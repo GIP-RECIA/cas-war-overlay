@@ -135,6 +135,8 @@ python3 service_test66.py &
 pid_python_service_test66=$!
 python3 service_test70.py &
 pid_python_service_test70=$!
+python3 service_test77.py &
+pid_python_service_test77=$!
 python3 structs_info_api.py &
 pid_python_structs_info_api=$!
 python3 externalid_api.py &

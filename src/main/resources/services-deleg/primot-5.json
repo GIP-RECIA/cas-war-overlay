@@ -1,0 +1,18 @@
+{
+    "@class" : "org.apereo.cas.services.CasRegisteredService",
+    "serviceId" : "^https:\/\/localhost:8443\/cas\/login\/primot",
+    "name" : "CAS de test vu par l'IDP primot",
+    "id" : 5,
+    "attributeReleasePolicy" : {
+        "@class" : "org.apereo.cas.services.GroovyScriptAttributeReleasePolicy",
+        "groovyScript" : "classpath:/groovy-test/primot-release.groovy"
+    },
+    "usernameAttributeProvider" : {
+        "@class" : "org.apereo.cas.services.GroovyRegisteredServiceUsernameProvider",
+        "groovyScript" : "groovy { '5684645-aeaeadf-5684645-4555a5a4' }"
+    },
+    "webflowInterruptPolicy": {
+        "@class": "org.apereo.cas.services.DefaultRegisteredServiceWebflowInterruptPolicy",
+        "enabled": false
+    }
+}

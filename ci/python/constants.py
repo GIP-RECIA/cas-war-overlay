@@ -106,3 +106,6 @@ SERVICE_DNMA_AUTH_OTHER_DOMAIN_URL = "http://localhost:7006"
 
 # Url du service pour le DNMA auth domaine inconnu
 SERVICE_DNMA_AUTH_UNKNWON_DOMAIN_URL = "http://localhost:8070/test"
+
+# Url du service faisant valider ST en étant passé par guichet primot
+SERVICE_PRIMOT_URL = "http://localhost:8077/test"

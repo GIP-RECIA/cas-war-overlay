@@ -242,6 +242,11 @@ cas.authn.pac4j.profile-selection.ldap[0].search-filter: classpath:/groovy-test/
 cas.authn.pac4j.profile-selection.ldap[0].profile-id-attribute: uid
 cas.authn.pac4j.profile-selection.ldap[0].attributes: uid,cn,sn,mail,ESCOUAICourant,givenName,ENTPersonFonctions,ENTPersonProfils,ESCOPersonProfils,ESCOUAI,ESCOSIRENCourant,ENTPersonGARIdentifiant,ENTPersonJointure,isMemberOf,ENTPersonLogin,ESCOPersonExternalIds,ESCOPersonEtatCompte
 
+# Delegation CAS, with no attribute repository
+cas.authn.pac4j.cas[0].login-url: https://localhost:9443/cas/login
+cas.authn.pac4j.cas[0].protocol: CAS20
+cas.authn.pac4j.cas[0].client-name: primot
+
 # Delegated IDP selection auto redirection
 cas.authn.pac4j.core.groovy-redirection-strategy.location: classpath:/groovy-test/redirect.groovy
 
