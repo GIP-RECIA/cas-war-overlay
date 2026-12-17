@@ -37,3 +37,4 @@
 | Identifiant d'erreur unique | DelegatedClientAuthenticationFailureAction |
 | Fix erreur WRONGTYPE redis | RedisTicketRegistry |
 | DNMA | GenerateServiceTicketAction |
+| Primot | CustomCas20ServiceTicketValidator + PrimotConfiguration |

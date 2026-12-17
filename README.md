@@ -50,8 +50,9 @@ And has a number of custom enhancements :
 - Partial logout (logout from all services but not from CAS and refresh the attributes)
 - Service access check via external API
 - DNMA forced redirection
+- Customisation to adapt to custom CAS2.0 protocol in delegation case
 
-Current CAS Base version : **8.0.0**
+Current CAS Base version : **8.0.5**
 
 # Project Structure
 
@@ -109,7 +110,12 @@ All the important parts of the project are listed below:
 │       │               ├── config
 │       │               │   ├── CasCoreLogoutAutoConfiguration.java
 │       │               │   ├── CasScimAutoConfiguration.java
-│       │               │   ├── CasSupportActionsAutoConfiguration.java
+│       │               │   └── CasSupportActionsAutoConfiguration.java
+│       │               ├── custom
+│       │               │   ├── classes
+│       │               │   │   └── CustomCas20ServiceTicketValidator.java
+│       │               │   └── config
+│       │               │       └── PrimotConfiguration.java
 │       │               ├── gauth/web/flow
 │       │               │   ├── credential
 │       │               │   │   ├── GoogleAuthenticatorOneTimeTokenCredentialValidator.java
